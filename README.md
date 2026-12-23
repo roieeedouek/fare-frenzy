@@ -122,3 +122,10 @@ library properly. It sends `start.elf` (`ps5/title/start.c`) to the ELF loader, 
 - `test/balance.mjs`: the computer driver plays shifts and prints earnings and lengths, for tuning.
 - `test/stability.mjs`: measures shadow crawl and flicker in one or more builds.
 - `test/shot.mjs`, `shots.mjs`: screenshot any game state from the command line (needs the dev server on port 5199).
+
+## Licence
+
+Fare Frenzy is under the [MIT licence](LICENSE), except for the parts that start it as a PS5 title. Those come from
+other projects and are GPL-3.0-or-later: `ps5/title/start.c`, `ps5/title/loader/` and `ps5/third_party/native_title/`.
+The other bundled libraries are listed in [THIRD_PARTY.txt](ps5/app/THIRD_PARTY.txt), with their licence texts in
+`ps5/app/licenses/`.
