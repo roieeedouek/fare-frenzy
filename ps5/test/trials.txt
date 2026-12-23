@@ -1,0 +1,42 @@
+# Moon Shot
+trial 0
+hold up
+run 4.6
+press dash
+run 6
+release up
+expect won 1
+# Slide School
+trial 3
+hold up
+run 1.2
+hold right
+hold drift
+run 25
+release up
+release right
+release drift
+expect won 1
+# High Wire
+trial 4
+go 0 -45 14
+go 0 -30 9
+go 6 -26 6
+go 33 -25.7 12
+go 36 -20 6
+go 36 10 14
+go 36 31 9
+go 30 32 6
+go -9 32 12
+go -12 38 6
+go -12 86 12
+expect won 1
+# Skip Stones
+trial 5
+go 1.5 -58 30 1
+go 1.5 -22 30 1
+go 1.5 8 28 1
+go 1.5 40 28 1
+go 1.5 74 30 1
+go 0 114 20
+expect won 1

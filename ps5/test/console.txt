@@ -1,0 +1,20 @@
+# On the console: real frames at the real resolution, then pictures of each kind of scene.
+drive 6
+shot c1-title
+auto 1
+driver 0
+play 0
+drive 9
+shot c2-driving
+tod 0.66
+drive 9
+shot c3-driving
+tod 1
+drive 9
+shot c4-night
+auto 0
+lesson 3
+drive 1.95
+shot c5-school
+drive 5
+stat

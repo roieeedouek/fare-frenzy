@@ -1,0 +1,4 @@
+# Stunt school: the instructor manages every trick in all four cabs, then a pupil passes the lot.
+demos
+driver 0
+pupil

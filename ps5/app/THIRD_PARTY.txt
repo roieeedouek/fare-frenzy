@@ -1,0 +1,16 @@
+Fare Frenzy is an original game. The PS5 build ships with or links these projects.
+Their licence texts are in the licenses folder.
+
+Mesa 3D (libGL, libEGL, libgallium, libvulkan)  MIT licence      https://mesa3d.org
+  PS5 port: https://github.com/ps5-payload-dev
+SDL 2                                           zlib licence     https://libsdl.org
+libsamplerate                                   BSD 2-Clause     https://libsndfile.github.io/libsamplerate
+GNU libiconv                                    LGPL 2.1+        https://www.gnu.org/software/libiconv
+stb_image, stb_vorbis                           public domain    https://github.com/nothings/stb
+Bowlby One, Barlow Condensed (fonts)            SIL OFL 1.1      https://fontsource.org
+three.js (used to bake the art)                 MIT licence      https://threejs.org
+
+The parts that start the game as a home screen title are GPL-3.0-or-later, with source in ps5/ of the project:
+eboot.bin, sce_module/libc.prx: built with ps5-native-app-boilerplate by BlackBearReloaded, from
+  https://github.com/mihawk-99/PS5_Vulkan (one setting changed, see sce_module_writer.cpp)
+start.elf: uses the ELF loader of websrv by John Törnblom, https://github.com/ps5-payload-dev/websrv

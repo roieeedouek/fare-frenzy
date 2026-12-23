@@ -1,0 +1,35 @@
+# The computer driver works four short shifts, one in each cab.
+auto 1
+driver 0
+play 0
+run 90
+expect fares 1
+driver 1
+play 1
+run 90
+expect fares 1
+driver 2
+play 2
+run 90
+expect fares 1
+driver 3
+play 3
+run 90
+expect fares 1
+clock 1
+run 2
+expect screen over
+press ok
+run 4
+press pause
+expect screen pause
+press ok
+auto 0
+# into the sea and back
+place -470 200 -90
+speed 40
+run 3
+press reset
+run 1
+stat
+bench 600
