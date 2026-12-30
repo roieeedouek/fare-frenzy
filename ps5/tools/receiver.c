@@ -35,7 +35,7 @@ int main(void) {
   close(l);
   if (s < 0) return 1;
   setsockopt(s, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof tv);
-  mkdir("/data/homebrew", 0777); mkdir(ROOT, 0777); mkdir(ROOT "/sce_sys", 0777); mkdir(ROOT "/sce_module", 0777);
+  mkdir("/data/homebrew", 0777); mkdir(ROOT, 0777);
   for (;;) {
     struct { char name[120]; uint64_t size; } h;
     char path[256], out[256];
@@ -43,6 +43,7 @@ int main(void) {
     h.name[119] = 0;
     if (h.name[0] == '/' || strstr(h.name, "..")) { say(s, "error bad name\n"); break; }
     snprintf(path, sizeof path, ROOT "/%s", h.name);
+    for (char *c = path + sizeof ROOT; (c = strchr(c, '/')); *c++ = '/') { *c = 0; mkdir(path, 0777); } // its folders
     int f = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0777), bad = f < 0 ? errno : 0;
     for (uint64_t left = h.size; left;) {
       size_t n = left < sizeof buf ? left : sizeof buf;

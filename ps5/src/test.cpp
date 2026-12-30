@@ -119,6 +119,36 @@ int runScript(const char *path, const char *out) {
       gApp.bot = nullptr;
       logf("go %.0f,%.0f: at %.1f,%.1f,%.1f%s", a, b, gTaxi.pos.x - 3200 - gTrials.k * 700, gTaxi.pos.y, gTaxi.pos.z, falls ? " FELL" : "");
     }
+    else if (k == "sea") { // drop the cab in all along the coast: it must always get back to the road
+      int n = 0, stuck = 0;
+      std::vector<V3> spots;
+      for (double x = BEACH_EDGE + 10; x < BOUND_X1 - 5; x += 70) spots.push_back({x, 0, QUAY_EDGE + 6}), spots.push_back({x, PI / 2, QUAY_EDGE + 90});
+      for (double z = BOUND_Z0 + 10; z < QUAY_EDGE; z += 90) spots.push_back({BEACH_EDGE - 60, -PI / 2, z}), spots.push_back({BOUND_X0 + 1, 0, z});
+      spots.push_back({BOUND_X0 + 1, 0, BOUND_Z1 - 1}), spots.push_back({BOUND_X1 - 1, 0, BOUND_Z1 - 1}), spots.push_back({BEACH_EDGE - 5, PI, QUAY_EDGE + 3});
+      for (const V3 &s : spots)
+        for (int gas = 0; gas < 2; gas++, n++) {
+          gInput.hold(A_UP, gas);
+          gTaxi.reset(s.x, s.z, s.y, 1);
+          double dry = 0;
+          for (int i = 0; i < 720 && dry < 1; i++) {
+            gApp.update(1 / 60.);
+            dry = gTaxi.inWater || gTaxi.pos.y < 0 ? 0 : dry + 1 / 60.;
+          }
+          gInput.hold(A_UP, true); // and it can drive away from there, once anyone waiting has got in
+          V3 p = gTaxi.pos;
+          bool again = false, held = false;
+          auto moved = [&] { return std::hypot(gTaxi.pos.x - p.x, gTaxi.pos.z - p.z); };
+          int i = 0;
+          for (; i < 120 || (i < 360 && moved() < 5); i++) gApp.update(1 / 60.), again |= gTaxi.inWater, held |= gTaxi.locked;
+          double car = 1e9;
+          for (const Car &q : gTraffic.cars) car = std::min(car, std::hypot(q.x - gTaxi.pos.x, q.z - gTaxi.pos.z));
+          if (i > 120) logf("slow start at %.0f,%.0f: %.1f s, %s, nearest car %.1f m", p.x, p.z, i / 60., held ? "boarding" : "not boarding", car);
+          gInput.hold(A_UP, false);
+          if (dry < 1 || again || moved() < 5) stuck++, logf("stuck: %.0f,%.0f gas %d, dry %.1f s, again %d, from %.0f,%.0f to %.0f,%.0f, speed %.0f", s.x, s.z, gas, dry, again, p.x, p.z, gTaxi.pos.x, gTaxi.pos.z, gTaxi.speed);
+        }
+      logf("%s: sea, %d splashes, %d stuck", stuck ? "FAIL" : "ok", n, stuck);
+      bad += stuck > 0;
+    }
     else if (k == "cam") gApp.camMode = (int)a;
     else if (k == "quality") { gSave.quality = (int)a; gApp.applyQuality(); }
     else if (k == "load") load = (int)a; // draw every timed frame this many times, to find the margin

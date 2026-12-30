@@ -3,6 +3,7 @@
 import { chromium } from 'playwright';
 import { fileURLToPath } from 'node:url';
 import { existsSync } from 'node:fs';
+import { BOUNDS, BEACH_EDGE, QUAY_EDGE } from '../src/world/layout.js';
 
 const file = fileURLToPath(new URL('../dist/index.html', import.meta.url));
 if (!existsSync(file)) throw new Error('dist/index.html is missing; run npm run build');
@@ -46,6 +47,38 @@ const parts = {
       console.log(`fares ${S.fares}, $${S.cash}, ${Math.round(S.elapsed)} s`);
       return a.state === 'over' && S.fares >= 2 && S.cash > 500 && Number.isFinite(a.taxi.pos.x) && !!document.querySelector('.licence');
     }),
+  'the sea always gives the cab back': (p) =>
+    p.evaluate(([B, W, S]) => {
+      const a = __ff, T = a.taxi;
+      a.renderer.setAnimationLoop(null);
+      a.render = () => {};
+      a.play('cruise');
+      for (let i = 0; i < 240; i++) a.update(1 / 60);
+      const spots = [];
+      for (let x = W + 10; x < B.x1 - 5; x += 70) spots.push([x, S + 6, 0], [x, S + 90, Math.PI / 2]); // off the docks
+      for (let z = B.z0 + 10; z < S; z += 90) spots.push([W - 60, z, -Math.PI / 2], [B.x0 + 1, z, 0]); // off the beach
+      spots.push([B.x0 + 1, B.z1 - 1, 0], [B.x1 - 1, B.z1 - 1, 0], [W - 5, S + 3, Math.PI]);
+      const stuck = [];
+      for (const [x, z, yaw] of spots)
+        for (const throttle of [0, 1]) {
+          a.input.drive = () => ({ throttle, brake: 0, steer: 0 });
+          T.reset(x, z, yaw, 1);
+          let t = 0, dry = 0;
+          for (; t < 12 && dry < 1; t += 1 / 60) {
+            a.update(1 / 60);
+            dry = T.inWater || T.pos.y < 0 ? 0 : dry + 1 / 60;
+          }
+          // and it can drive away from there, once anyone waiting has got in
+          a.input.drive = () => ({ throttle: 1, brake: 0, steer: 0 });
+          const x0 = T.pos.x, z0 = T.pos.z;
+          let again = false;
+          const moved = () => Math.hypot(T.pos.x - x0, T.pos.z - z0);
+          for (let i = 0; i < 120 || (i < 360 && moved() < 5); i++) a.update(1 / 60), (again ||= T.inWater);
+          if (dry < 1 || again || moved() < 5) stuck.push(`${x | 0},${z | 0}${throttle ? ' driving' : ''}`);
+        }
+      console.log(`${spots.length * 2} splashes, stuck: ${stuck.length ? `${stuck.length} (${stuck.slice(0, 6).join('; ')})` : 'none'}`);
+      return !stuck.length;
+    }, [BOUNDS, BEACH_EDGE, QUAY_EDGE]),
   'every ramp can be driven': (p) =>
     p.evaluate(() => {
       const a = __ff, T = a.taxi;

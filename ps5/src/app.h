@@ -46,6 +46,8 @@ private:
   void startAt();
   void beginRun();
   void rescue();
+  void seaWatch(double dt);
+  double wetT = 0; // seconds in the sea
   void breakProps();
   void breakProp(struct Prop &p, double vx, double vz);
   void openPier(int k);

@@ -1,0 +1,6 @@
+# Falling in the sea anywhere along the coast puts the cab back on the road.
+auto 0
+driver 0
+play 3
+run 4
+sea

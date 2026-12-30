@@ -450,6 +450,7 @@ void App::update(double dt) {
   const double simYaw = t.yaw;
   if (state == PlayS && countT <= 0) gSession.update(dt, gInput.hit(A_FRENZY) || (autopilot && gSession.meter >= 1));
   else if (state == TitleS) gSession.update(dt, false);
+  if (state == PlayS || state == TitleS) seaWatch(dt);
   if (state == TrialS) gTrials.update(dt);
   if (state == SchoolS) gSchool.update(dt, gInput.hit(A_FRENZY));
 
@@ -529,16 +530,27 @@ void App::breakProp(Prop &p, double vx, double vz) {
   else if (type == "mailbox") c = {0xffffff, 0x2360c4};
   gFx.burst(p.x, p.y + 1, p.z, 10, c, 6, 0.28);
 }
+/** There is no way to drive out of deep water, so put the cab back on the road. Paddling at the beach gets longer. */
+void App::seaWatch(double dt) {
+  wetT = gTaxi.inWater ? wetT + dt : 0;
+  if (wetT < (gTaxi.pos.y < SEA - 2.2 ? 0.8 : 4)) return;
+  wetT = 0;
+  rescue();
+  if (state == PlayS) gHud.pop("BACK ON THE ROAD!", 0x19b5fe);
+}
 void App::rescue() {
   Taxi &t = gTaxi;
   if (state == TrialS) return gTrials.spawn();
   if (state == SchoolS) return gSchool.showing ? gSchool.watch() : gSchool.spawn();
   Street s = nearestStreet(t.pos.x, t.pos.z);
   Along q = s.edge->at(s.s);
-  double way = q.dx * t.fx() + q.dz * t.fz() >= 0 ? 1 : -1, a = std::atan2(q.dx * way, q.dz * way);
+  // keep heading the same way, but out of the sea always face inland
+  double hx = t.inWater ? (X0 + X1) / 2 - s.x : t.fx(), hz = t.inWater ? (Z0 + Z1) / 2 - s.z : t.fz();
+  double way = q.dx * hx + q.dz * hz >= 0 ? 1 : -1, a = std::atan2(q.dx * way, q.dz * way);
   bool locked = t.locked, fz = t.frenzy;
   double charge = t.dashCharge;
   t.reset(s.x - cos(a) * 2.4, s.z + sin(a) * 2.4, a, terrain(s.x, s.z));
+  gTraffic.clearNear(t.pos.x, t.pos.z, 16);
   t.locked = locked;
   t.frenzy = fz;
   t.dashCharge = charge;

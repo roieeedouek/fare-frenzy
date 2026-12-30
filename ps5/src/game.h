@@ -147,6 +147,8 @@ struct Traffic {
   void clear();
   void update(double dt, double time, const V3 &camDir);
   void draw();
+  /** Make room: take away every car near a point. */
+  void clearNear(double x, double z, double reach);
   /** A meteor slam tosses every car in reach. Returns how many flew. */
   int shock(double x, double z, double reach = 13);
   const CarType &type(const Car &c) const { return types[c.type]; }

@@ -44,6 +44,15 @@ export class Traffic {
     this.cars.length = 0;
     for (const n of nodes) n.lock = null;
   }
+  /** Make room: take away every car near a point. */
+  clearNear(x, z, reach) {
+    for (let i = this.cars.length - 1; i >= 0; i--) {
+      const c = this.cars[i];
+      if (Math.hypot(c.x - x, c.z - z) > reach) continue;
+      this.release(c);
+      this.cars.splice(i, 1);
+    }
+  }
   /** Lane offset, in metres to the right of the line from node a to node b. */
   laneOf(e, dir, outer) {
     // parked transporters are filed by compass side: +z on 'x' streets, +x on 'z' streets

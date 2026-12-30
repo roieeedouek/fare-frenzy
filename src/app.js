@@ -619,6 +619,7 @@ export class App {
     const sim = (this._sim || (this._sim = new THREE.Vector3())).copy(taxi.pos), simYaw = taxi.yaw;
     if (state === 'play' && this.countT <= 0) this.session.update(dt, input);
     else if (state === 'title') this.session.update(dt, null);
+    if (state === 'play' || state === 'title') this.seaWatch(dt);
     if (state === 'trial') this.trials.update(dt, input);
     if (state === 'school') this.school.update(dt, input);
 
@@ -687,15 +688,27 @@ export class App {
       if (p.heavy) this.shake = Math.max(this.shake, 0.3);
     });
   }
+  /** There is no way to drive out of deep water, so put the cab back on the road. Paddling at the beach gets longer. */
+  seaWatch(dt) {
+    const { taxi } = this;
+    this.wetT = taxi.inWater ? (this.wetT || 0) + dt : 0;
+    if (this.wetT < (taxi.pos.y < L.SEA - 2.2 ? 0.8 : 4)) return;
+    this.wetT = 0;
+    this.rescue();
+    if (this.state === 'play') this.hud.pop('BACK ON THE ROAD!', '#19b5fe');
+  }
   rescue() {
     const { taxi } = this;
     if (this.state === 'trial') return this.trials.spawn();
     if (this.state === 'school') return this.school.showing ? this.school.watch() : this.school.spawn();
     const s = L.nearestStreet(taxi.pos.x, taxi.pos.z);
-    const p = L.along(s.edge, s.s, {}), way = p.dx * taxi.fx + p.dz * taxi.fz >= 0 ? 1 : -1;
+    // keep heading the same way, but out of the sea always face inland
+    const hx = taxi.inWater ? (L.X0 + L.X1) / 2 - s.x : taxi.fx, hz = taxi.inWater ? (L.Z0 + L.Z1) / 2 - s.z : taxi.fz;
+    const p = L.along(s.edge, s.s, {}), way = p.dx * hx + p.dz * hz >= 0 ? 1 : -1;
     const along = Math.atan2(p.dx * way, p.dz * way);
     const off = 2.4, locked = taxi.locked, charge = taxi.dashCharge, fz = taxi.frenzy;
     taxi.reset(s.x - Math.cos(along) * off, s.z + Math.sin(along) * off, along, L.terrain(s.x, s.z));
+    this.traffic.clearNear(taxi.pos.x, taxi.pos.z, 16);
     taxi.locked = locked;
     taxi.dashCharge = charge;
     taxi.frenzy = fz;

@@ -78,6 +78,7 @@ check: linux app/assets.bin
 	env -u LD_LIBRARY_PATH SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy build/linux/farefrenzy $(CURDIR)/test/play.txt
 	env -u LD_LIBRARY_PATH SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy build/linux/farefrenzy $(CURDIR)/test/trials.txt
 	env -u LD_LIBRARY_PATH SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy build/linux/farefrenzy $(CURDIR)/test/school.txt
+	env -u LD_LIBRARY_PATH SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy build/linux/farefrenzy $(CURDIR)/test/sea.txt
 
 clean:
 	rm -rf build dist

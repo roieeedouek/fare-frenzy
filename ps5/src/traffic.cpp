@@ -88,6 +88,13 @@ void Traffic::release(Car &c) {
   if (l.on && l.gen == c.lockGen && --l.count <= 0) { l.on = false; l.gen++; }
   c.locked = nullptr;
 }
+void Traffic::clearNear(double x, double z, double reach) {
+  for (size_t i = cars.size(); i-- > 0;) {
+    if (std::hypot(cars[i].x - x, cars[i].z - z) > reach) continue;
+    release(cars[i]);
+    cars.erase(cars.begin() + (long)i);
+  }
+}
 void Traffic::update(double dt, double time, const V3 &camDir) {
   if (!enabled) return;
   for (size_t i = cars.size(); i-- > 0;) {
